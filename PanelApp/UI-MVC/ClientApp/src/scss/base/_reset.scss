@@ -1,0 +1,8 @@
+@use "variables" as vars;
+
+body {
+  margin: 0;
+  padding-top: 50px;
+  min-height: 100vh;
+  background: linear-gradient(135deg, vars.$color-gradient-start 0%, vars.$color-gradient-end 100%) fixed;
+}

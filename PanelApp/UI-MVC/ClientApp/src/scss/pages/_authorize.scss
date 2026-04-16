@@ -1,0 +1,46 @@
+@use "../base/variables" as vars;
+@use "../utilities/mixins" as mixins;
+
+.auth-page {
+  @include mixins.flex-center;
+  min-height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+}
+
+.auth-container {
+  height: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  overflow: hidden;
+}
+
+body:has(.auth-page) {
+  overflow: hidden;
+}
+
+.auth-left,
+.auth-right {
+  flex: 1 1 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.auth-left {
+  background: vars.$color-bg-light;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.auth-right {
+  background: vars.$color-secondary;
+  flex-direction: column;
+}

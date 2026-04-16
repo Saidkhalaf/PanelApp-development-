@@ -1,0 +1,132 @@
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>@ViewData["Title"] - BurgerPanel</title>
+
+    <link href="~/dist/site.css" rel="stylesheet" />
+    <script src="~/dist/site.entry.js" type="module"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</head>
+<header>
+    <nav class="navbar navbar-expand-lg custom-navbar border-bottom box-shadow mb-5 fixed-top">
+        <div class="container-fluid">
+            <a class="navbar-brand d-flex align-items-center gap-2" asp-area="" asp-controller="Home" asp-action="Index">
+                <img src="/images/codestorm.png" alt="Logo" style="height: 45px; width: 45px;" class="rounded-circle">
+                <span>CodeStorm</span>
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                    aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-dark" asp-area="" asp-controller="Panel" asp-action="Participate">Deelnemen</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-dark" asp-area="" asp-controller="Panel" asp-action="AboutPanels">Over Burgerpanels</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-dark" asp-area="" asp-controller="Panel" asp-action="OngoingPanels">Lopende
+                            Panels</a>
+                    </li>   
+                    @if (User.Identity != null && User.Identity.IsAuthenticated && User.IsInRole("admin"))
+                    {
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle text-dark" href="#" id="adminDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-gear-fill"></i> Beheer
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="adminDropdown">
+                                <li><a class="dropdown-item" asp-controller="AdminQuiz" asp-action="Index">Quiz Beheer</a></li>
+                                <li><a class="dropdown-item" asp-controller="AmbitionLevel" asp-action="Index">Ambitieniveau Beheer</a></li>
+                                <li><a class="dropdown-item" asp-controller="AdminPolicyResource" asp-action="Index">Beleidsmiddelen Beheer</a></li>
+                            </ul>
+                        </li>
+                    }
+                    @if (User.Identity != null && User.Identity.IsAuthenticated && User.IsInRole("organization"))
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="PanelResult" asp-action="ResultOverview">Resultaten Panels</a>
+                        </li>
+                    }
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle text-dark" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Meer
+                        </a>
+                        <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
+                            <li><a class="dropdown-item" asp-controller="Home" asp-action="Privacy">Privacy</a></li>
+                            <li><a class="dropdown-item" asp-controller="Home" asp-action="Faq">FAQ</a></li>
+                            <li><a class="dropdown-item" asp-controller="Home" asp-action="Contact">Contact</a></li>
+                        </ul>
+                    </li>
+                </ul>
+                <div class="ms-auto d-flex align-items-center">
+                    <partial name="_LoginPartial"/>
+                </div>
+            </div>
+        </div>
+    </nav>
+</header>
+<body>
+
+<div class="wrapper">
+    <main role="main">
+        @RenderBody()
+    </main>
+</div>
+</body>
+
+<footer class="bg-light border-top py-4">
+    <div class="mx-3">
+        <div class="row">
+            <div class=" logo col-md-3 text-center text-md-start">
+                <img src="/images/codestorm.png" alt="CodeStorm"
+                     class="img-fluid mb-2 border border-dark rounded-circle">
+            </div>
+            <div class="col-md-3 text-end">
+                <h6 class="fw-bold">CodeStorm</h6>
+                <ul class="list-unstyled">
+                    <li><a class="text-dark text-decoration-none" asp-area="" asp-controller="Panel"
+                           asp-action="AboutPanels">Over burgerpanels</a></li>
+                    <li><a class="text-dark text-decoration-none" asp-area="" asp-controller="Panel"
+                           asp-action="TestPanel">Is een burgerpanel iets voor jou?</a></li>
+                </ul>
+            </div>
+            <div class="col-md-3 text-end">
+                <h6 class="fw-bold">Quick Link</h6>
+                <ul class="list-unstyled">
+                    <li><a class="text-dark text-decoration-none" asp-area="" asp-controller="Panel" asp-action="Participate">Deelnemen</a></li>
+                    <li><a class="text-dark text-decoration-none" asp-area="" asp-controller="Panel" asp-action="OngoingPanels">Lopende Panels</a></li>
+                </ul>
+            </div>
+            <div class="col-md-3 text-end">
+                <h6 class="fw-bold">Info & Support</h6>
+                <ul class="list-unstyled">
+                    <li><a class="text-dark text-decoration-none" asp-area="" asp-controller="Home"
+                           asp-action="Privacy">Privacy</a></li>
+                    <li><a class="text-dark text-decoration-none" asp-area="" asp-controller="Home"
+                           asp-action="Faq">FAQ</a></li>
+                    <li><a class="text-dark text-decoration-none" asp-area="" asp-controller="Home"
+                           asp-action="Contact">Contact</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="d-flex align-items-center justify-content-between mt-3 border-top pt-3">
+            <p class="mb-0 small text-center flex-grow-1">Copyright &copy; 2025 CodeStorm. All Rights Reserved</p>
+
+            <div>
+                <a href="#" class="text-dark me-2"><i class="bi bi-linkedin"></i></a>
+                <a href="#" class="text-dark me-2"><i class="bi bi-facebook"></i></a>
+                <a href="#" class="text-dark"><i class="bi bi-twitter"></i></a>
+            </div>
+        </div>
+    </div>
+</footer>
+</html>

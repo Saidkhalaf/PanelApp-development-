@@ -1,0 +1,111 @@
+using System.ComponentModel.DataAnnotations;
+using Microsoft.Extensions.Logging;
+using PanelApp.BL.Domain.CitizenPanel;
+using PanelApp.BL.Domain.Util;
+using PanelApp.BL.PanelManager;
+using QRCoder;
+using PanelApp.BL.Domain.Selection;
+using PanelApp.BL.Domain.User;
+using PanelApp.BL.LotteryManager;
+using PanelApp.DAL.SelectionRepository;
+using QRCoder;
+
+namespace PanelApp.BL.InvitationManager;
+
+public class InvitationManager : IInvitationManager
+{
+    private readonly IInvitationRepository _invitationRepository;
+    private readonly IPanelManager _panelManager;
+
+    public InvitationManager(IInvitationRepository invitationRepository,
+        IPanelManager panelManager)
+    {
+        _invitationRepository = invitationRepository;
+        _panelManager = panelManager;
+    }
+
+    public Invitation AddInvitation(long panelId, DateTime periodStartDate, DateTime periodEndDate, string knownCharacteristic)
+    {
+        Panel panel =
+            _panelManager.GetPanelWithPanelCriteriaAndCriteriaAndCitizenCharacteristicsAndAnswerOptions(panelId);
+        Candidate candidate = new Candidate();
+        foreach (var criteria in panel.PanelCriteria.Criterias)
+        {
+            foreach (var cc in criteria.CitizenCharacteristic)
+            {
+                if (criteria.AskCandidate == true)
+                {
+                    if (cc.CharacteristicValue == knownCharacteristic)
+                    {
+                        candidate.Characteristics.Add(cc);
+                    }
+                }
+            }
+        }
+
+        Period period = new Period { StartDate = periodStartDate, EndDate = periodEndDate };
+        Invitation invitation = new Invitation
+        {
+            Candidate = candidate, Panel = panel, Period = period, Status = Status.ACTIVE
+        };
+
+        // string invitationUrl = "https://localhost:5097/Participate/SecurityCheck" + invitation.SecurityCode;
+        string invitationUrl = "https://codestorm.be/Participate/SecurityCheck"; //TODO vervang voor deployment
+        string qrCodeUrl = $"https://codestorm.be/Participate/SecurityCheck/{invitation.SecurityCode}";
+        // string qrCodeUrl = $"https://localhost:5097/Participate/SecurityCheck/{invitation.SecurityCode}";
+        
+        invitation.QrCode = GenerateQrCode(qrCodeUrl);
+        invitation.Url = invitationUrl;
+        invitation.Candidate = candidate;
+        
+        _invitationRepository.CreateInvitation(invitation);
+        return invitation;
+    }
+
+    public byte[] GenerateQrCode(string url)
+    {
+        using var qrGenerator = new QRCodeGenerator();
+        using var qrCodeData = qrGenerator.CreateQrCode(url, QRCodeGenerator.ECCLevel.Q);
+        using var qrCode = new PngByteQRCode(qrCodeData);
+        return qrCode.GetGraphic(10);
+    }
+
+    public Invitation GetInvitationWithCandidateAndPanelBySecurityCode(string securityCode)
+    {
+        return _invitationRepository.ReadInvitationWithCandidateAndPanelBySecurityCode(securityCode);
+    }
+
+    public List<ValidationResult> VerifyCode(string securityCode)
+    {
+        var invitation = _invitationRepository.ReadInvitationWithCandidateAndPanelBySecurityCode(securityCode);
+
+        var context = new ValidationContext(invitation);
+        var results = new List<ValidationResult>();
+        bool isValid = Validator.TryValidateObject(invitation, context, results, true);
+
+        if (!isValid)
+        {
+            return results;
+        }
+        
+        _invitationRepository.UpdateInvitation(invitation);
+        return results;
+    }
+    
+    public bool CloseInvitation(Invitation invitation) //return a bool (the status) to confirm it's closed
+    {
+        if (invitation == null) throw new ArgumentNullException(nameof(invitation));
+
+        // if (!invitation.IsValid()) throw new InvalidOperationException("Invitation is not valid.");
+
+        invitation.Status = Status.USED;
+
+        _invitationRepository.UpdateInvitation(invitation);
+
+        if (_invitationRepository.ReadInvitationWithPeriod(invitation.Id).Status == Status.USED)
+        {
+            return true;
+        }
+        else return false;
+    }
+}

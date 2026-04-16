@@ -1,0 +1,24 @@
+@model PanelApp.BL.Domain.User.Candidate
+
+@{
+    ViewBag.Title = "Bevestiging";
+    Layout = "_Layout";
+}
+
+<section class="py-5">
+    <div class="container d-flex justify-content-center">
+        <div class="bg-white rounded-4 shadow p-5 text-center">
+            <h2 class="fw-bold mb-3">Deelname Bevestigd</h2>
+            <p class="fs-5">Bedankt, <strong>@Model.Name</strong>, je deelname is geregistreerd.</p>
+
+            <input type="hidden" id="candidateId" name="candidateId" value="@Model.Id" />
+            <input type="hidden" name="SecurityCode" value="@ViewBag.Code" />
+
+            <div class="mt-4">
+                <a asp-controller="Home" asp-action="Index" class="btn btn-primary btn-lg">
+                    Terug naar Home
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
